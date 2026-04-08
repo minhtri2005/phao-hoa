@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bắn pháo hoa cùng trí</title>
+  <link rel="stylesheet" href="./icon/fontawesome-free-6.5.2-web/fontawesome-free-6.5.2-web/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: black;
+      user-select: none;
+      font-family: Arial, sans-serif;
+      /* display: flex;
+      justify-content: center;
+      align-items: center; */
+      height: 100vh;
+    }
+
+    canvas {
+      display: block;
+      z-index: 1000;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+    }
+
+    .product-img {
+      position: relative;
+      padding-top: 67%;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .year{
+      position: absolute;
+      display: flex;
+      letter-spacing: 60px;
+      justify-content: center;
+      align-items: center;
+      animation: truoc-year linear 7s forwards 6s;
+      z-index: 1001;
+      /* margin-top: -50rem; */
+      top: 0;
+      right: 0;
+      left: 0; 
+      bottom: 0;
+      margin-left: 14rem;
+      /* margin-right: 14rem; */
+    }
+
+    .year_old {
+      color: aliceblue;
+      font-size: 300px;
+      margin: 0;
+      -webkit-text-stroke: 6px rgb(177, 147, 0);
+      /* animation: truoc 0.4s; */
+    }
+
+    .year_old--4, .year_old--5 {
+      position: relative;
+      color: aliceblue;
+      font-size: 300px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      -webkit-text-stroke: 6px rgb(177, 147, 0);
+    }
+
+    .color-2 {
+      /* color: brown; */
+    }
+
+    .color-0 {
+        /* color: yellow; */
+    }
+
+    .color-4 {
+      /* color: aqua; */
+    }
+
+    .color-5 {
+      /* color: chocolate; */
+    }
+
+    .year_old--4 {
+      animation: truoc linear 4s forwards 1s;
+      /* position: absolute; */
+    }
+
+    .year_old--5 {
+      /* position: absolute; */
+      transform: translateX(-100%);
+    margin-top: 18%;
+      opacity: 0;
+      animation: truoc-5 linear 4s forwards 1s;
+    }
+    
+    .happy {
+      position: absolute;
+      /* color: rgb(221, 15, 15); */
+      font-size: 100px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      /* -webkit-text-stroke: 4px white; */
+      opacity: 0;
+      animation: happy linear 7s forwards 6s;
+      z-index: 1002;
+      font-weight: 900;
+      transform: translateY(10%);
+      top: 0;
+      right: 0;
+      left: 0;
+      bottom: 0;
+      -webkit-text-stroke: 6px rgb(177, 147, 0);
+      
+}
+
+@keyframes happy {
+  from {
+    opacity: 0;
+    transform: translateY(10%); /* Bắt đầu từ vị trí gốc */
+  }
+
+  to {
+    opacity: 0.3; /* Hiển thị đầy đủ */
+    transform: translateY(-30%); /* Chạy lên */
+  }
+}
+
+
+    
+    @keyframes truoc {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(-90%);
+      }
+    }
+
+    @keyframes truoc-5 {
+      from {
+        opacity: 0;
+        transform: translateX(-90%);
+        margin-top: 18%;
+        
+      }
+
+      to {
+        opacity: 1;
+        margin-top: 0;
+      }
+    }
+
+    @keyframes truoc-year {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      to {
+        opacity: 0.1;
+        transform: translateY(-40%);
+      }
+    }
+
+
+
+  </style>
+</head>
+<body>
+  <canvas id="phao-hoa"></canvas>
+   
+  <div class="form">
+    <div class="product-img" style="background-image: url(15.png);"></div>
+</div>
+
+  <div class="year">
+        <h1 class="year_old color-2">2</h1>
+        <h1 class="year_old color-0">0</h1>
+        <h1 class="year_old color-2">2</h1>
+        <h1 class="year_old--4 color-4">4</h1>
+        <h1 class="year_old--5 color-5">5</h1>
+  </div>
+      <h1 class="happy">HAPPY NEW YEAR</h1>
+
+
+
+
+  <script>
+    const canvas = document.getElementById('phao-hoa');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const phaoHoa = [];
+const hat = [];
+const mauSac = [
+  '#ff0040', '#ff7300', '#ffef00', '#47ff00', '#00ffee', 
+  '#2b65ff', '#8000ff', '#ff99cc', '#ffcc66', '#ccff66', 
+  '#66ffcc', '#6699ff', '#cc66ff', '#ff6666', '#ffffff'
+];
+
+// Tạo âm thanh nổ pháo hoa
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+const amThanhPhaoHoa = new Audio('amthanh/1223-_1_.mp3');  // Đảm bảo đường dẫn đúng với tệp âm thanh
+
+// Thêm một phương thức để phát âm thanh
+// Hàm phát âm thanh khi pháo hoa nổ
+function phatAmThanh() {
+  const source = audioContext.createBufferSource(); // Tạo một nguồn phát âm thanh mới
+  const bufferPromise = fetch(amThanhPhaoHoa.src) // Lấy file âm thanh từ URL
+    .then(response => response.arrayBuffer()) // Chuyển đổi dữ liệu thành mảng buffer
+    .then(data => audioContext.decodeAudioData(data)); // Giải mã dữ liệu âm thanh
+
+  bufferPromise.then(buffer => {
+    source.buffer = buffer; // Gắn buffer âm thanh vào nguồn phát
+    source.connect(audioContext.destination); // Kết nối nguồn phát với đầu ra âm thanh
+    source.start(0); // Phát âm thanh ngay lập tức
+  }).catch(error => console.error("Lỗi tải âm thanh:", error)); // Xử lý lỗi khi tải âm thanh
+}
+
+// Lớp Pháo Hoa
+class PhaoHoa {
+  constructor(x, y, mau1, mau2 = null) {
+    this.x = x; // Vị trí x ban đầu
+    this.y = canvas.height; // Vị trí y bắt đầu từ đáy canvas
+    this.diemDung = y; // Vị trí y dừng (mục tiêu)
+    this.mau1 = mau1; // Màu chính của pháo hoa
+    this.mau2 = mau2; // Màu phụ (có thể null)
+    this.vitri = -12; // Tốc độ di chuyển lên trên
+    this.daHoanThanh = false; // Cờ đánh dấu pháo hoa đã nổ hay chưa
+  }
+
+  capNhat() {
+    if (this.y <= this.diemDung) { // Kiểm tra nếu đạt điểm dừng
+      this.daHoanThanh = true; // Đánh dấu đã hoàn thành
+      this.noPhaoHoa(); // Gọi hàm nổ pháo hoa
+    } else {
+      this.y += this.vitri; // Di chuyển lên trên
+    }
+    this.ve(); // Vẽ pháo hoa lên canvas
+  }
+
+  noPhaoHoa() {
+    phatAmThanh(); // Phát âm thanh khi pháo hoa nổ
+    const soLuongHat = Math.floor(Math.random() * 100) + 20; // Số lượng hạt con ngẫu nhiên
+    console.log(soLuongHat);
+    for (let i = 0; i < soLuongHat; i++) {
+      const goc = (Math.PI * 2) * (i / soLuongHat); // Góc tạo hạt
+      const tocDo = Math.random() * 6 + 2; // Tốc độ ngẫu nhiên
+      const kichThuoc = Math.random() * 2 + 1; // Kích thước hạt ngẫu nhiên
+      let mau = this.mau1; // Mặc định dùng màu chính
+      if (this.mau2 && i >= soLuongHat / 2) { // Nếu có màu phụ, đổi màu ở nửa sau
+        mau = this.mau2;
+      }
+      // Thêm hạt vào mảng `hat`
+      hat.push(new Hat(this.x, this.y, mau, Math.cos(goc) * tocDo, Math.sin(goc) * tocDo, kichThuoc));
+    }
+  }
+
+  ve() {
+    ctx.beginPath(); // Bắt đầu vẽ đường
+    ctx.arc(this.x, this.y, 4, 0, Math.PI * 4); // Vẽ vòng tròn tại vị trí pháo hoa
+    ctx.fillStyle = this.mau1; // Thiết lập màu chính
+    ctx.shadowBlur = 20; // Hiệu ứng đổ bóng
+    ctx.fill(); // Tô màu vòng tròn
+  }
+}
+
+// Lớp Hạt
+class Hat {
+  constructor(x, y, mau, vx, vy, kichThuoc) {
+    this.x = x; // Vị trí x
+    this.y = y; // Vị trí y
+    this.mau = mau; // Màu hạt
+    this.vx = vx; // Tốc độ theo trục x
+    this.vy = vy; // Tốc độ theo trục y
+    this.alpha = 1; // Độ trong suốt (bắt đầu từ 1)
+    this.kichThuoc = kichThuoc; // Kích thước hạt
+    this.lucHapDan = 0.04; // Lực hấp dẫn (làm hạt rơi xuống)
+  }
+
+  capNhat() {
+    this.vx *= 0.98; // Giảm tốc độ theo trục x
+    this.vy *= 0.98; // Giảm tốc độ theo trục y
+    this.vy += this.lucHapDan; // Tăng tốc độ do lực hấp dẫn
+    this.x += this.vx; // Cập nhật vị trí x
+    this.y += this.vy; // Cập nhật vị trí y
+    this.alpha -= 0.010; // Giảm độ trong suốt
+    if (this.alpha > 0) { // Nếu hạt vẫn còn hiển thị
+      this.ve(); // Vẽ hạt
+    }
+  }
+
+  ve() {
+    ctx.save(); // Lưu trạng thái canvas hiện tại
+    ctx.globalAlpha = this.alpha; // Áp dụng độ trong suốt
+    ctx.beginPath(); // Bắt đầu vẽ đường
+    ctx.arc(this.x, this.y, this.kichThuoc, 0, Math.PI * 2); // Vẽ vòng tròn hạt
+    ctx.fillStyle = this.mau; // Thiết lập màu
+    ctx.shadowBlur = 10; // Hiệu ứng đổ bóng
+    ctx.shadowColor = this.mau; // Màu bóng
+    ctx.fill(); // Tô màu vòng tròn
+    ctx.restore(); // Phục hồi trạng thái canvas
+  }
+}
+
+// Vòng lặp hoạt hình
+function hoatHinh() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; // Nền đen với độ trong suốt 0.15
+  ctx.fillRect(0, 0, canvas.width, canvas.height); // Vẽ lại toàn bộ canvas
+
+  if (Math.random() < 0.03) { // 5% cơ hội tạo pháo hoa mới
+    const x = Math.random() * canvas.width; // Vị trí x ngẫu nhiên
+    const y = Math.random() * (canvas.height / 2); // Vị trí y ngẫu nhiên (phần trên canvas)
+    const laMauDon = Math.random() < 0.5; // Ngẫu nhiên có màu phụ hay không
+    const mau1 = mauSac[Math.floor(Math.random() * mauSac.length)]; // Màu chính ngẫu nhiên
+    const mau2 = laMauDon ? null : mauSac[Math.floor(Math.random() * mauSac.length)]; // Màu phụ nếu có
+    phaoHoa.push(new PhaoHoa(x, y, mau1, mau2)); // Thêm pháo hoa vào mảng
+  }
+
+  for (let i = phaoHoa.length - 1; i >= 0; i--) { // Duyệt ngược qua mảng pháo hoa
+    phaoHoa[i].capNhat(); // Cập nhật trạng thái pháo hoa
+    if (phaoHoa[i].daHoanThanh) { // Nếu pháo hoa đã nổ xong
+      phaoHoa.splice(i, 1); // Loại bỏ khỏi mảng
+    }
+  }
+
+  for (let i = hat.length - 1; i >= 0; i--) { // Duyệt ngược qua mảng hạt
+    hat[i].capNhat(); // Cập nhật trạng thái hạt
+    console.log(hat[i]);
+    if (hat[i].alpha <= 0) { // Nếu hạt không còn hiển thị
+      hat.splice(i, 1); // Loại bỏ khỏi mảng
+    }
+  }
+
+  requestAnimationFrame(hoatHinh); // Lặp lại hoạt hình
+}
+
+// Xử lý khi nhấn chuột vào chữ năm 2025
+document.querySelector('.year').addEventListener('click', (e) => {
+  const x = e.clientX; // Lấy tọa độ x chuột nhấp
+  const y = e.clientY; // Lấy tọa độ y chuột nhấp
+  const laMauDon = Math.random() < 0.5; // Ngẫu nhiên màu đơn hay kép
+  const mau1 = mauSac[Math.floor(Math.random() * mauSac.length)]; // Chọn màu chính ngẫu nhiên
+  const mau2 = laMauDon ? null : mauSac[Math.floor(Math.random() * mauSac.length)]; // Chọn màu phụ nếu có
+  phaoHoa.push(new PhaoHoa(x, y, mau1, mau2)); // Thêm pháo hoa mới
+});
+
+document.querySelector('.happy').addEventListener('click', (e) => {
+  const x = e.clientX;
+  const y = e.clientY;
+  const laMauDon = Math.random() < 0.5;
+  const mau1 = mauSac[Math.floor(Math.random() * mauSac.length)];
+  const mau2 = laMauDon ? null : mauSac[Math.floor(Math.random() * mauSac.length)];
+  phaoHoa.push(new PhaoHoa(x, y, mau1, mau2));
+
+})
+// Xử lý khi nhấp chuột trên canvas
+canvas.addEventListener('click', (e) => {
+  const x = e.clientX; // Lấy tọa độ x
+  const y = e.clientY; // Lấy tọa độ y
+  const laMauDon = Math.random() < 0.5; // Ngẫu nhiên màu đơn hay kép
+  const mau1 = mauSac[Math.floor(Math.random() * mauSac.length)]; // Chọn màu chính
+  const mau2 = laMauDon ? null : mauSac[Math.floor(Math.random() * mauSac.length)]; // Chọn màu phụ nếu có
+  phaoHoa.push(new PhaoHoa(x, y, mau1, mau2)); // Thêm pháo hoa vào mảng
+});
+
+// Xử lý khi thay đổi kích thước cửa sổ
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth; // Cập nhật lại chiều rộng canvas
+  canvas.height = window.innerHeight; // Cập nhật lại chiều cao canvas
+});
+
+// Khởi chạy vòng lặp hoạt hình sau 8 giây
+setTimeout(hoatHinh, 8000);
+
+
+    
+  </script>
+</body>
+</html>
